@@ -20,3 +20,6 @@
   Pm8x41Lib
   TimerLib
   GpioTlmmLib
+
+[FixedPcd]
+  gNexus5XPkgTokenSpaceGuid.PcdKeypadHasCameraKey

@@ -121,7 +121,11 @@ _PrepareArguments:
 SecondaryCpuEntry:
   /* Keep the index */
   mrs x1, mpidr_el1
-  and x0, x1, #0xf
+  and x0, x1, #0xf                 // CPU within cluster (MPIDR.Aff0)
+  and x1, x1, #0x100               // cluster id (MPIDR.Aff1 bit 8)
+  lsr x1, x1, #8
+  lsl x1, x1, #2                   // 4 cores per cluster
+  add x0, x0, x1                   // logical CPU index
   mov x19, x0
 
   /* First ensure all interrupts are disabled */

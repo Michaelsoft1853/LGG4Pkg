@@ -10,6 +10,7 @@
   EarlyQGic/EarlyQGic.c
   CpuBoot/cpu-boot.c
   CpuBoot/cortex-a-msm8994.c
+  CpuBoot/cortex-a-msm8992.c
 
 [Sources.AARCH64]
   ReleaseInfo.S | GCC

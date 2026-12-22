@@ -5,6 +5,11 @@ device="${1}"
 build_type="${2:-DEBUG}"
 devicelower="$(tr '[:upper:]' '[:lower:]' <<< "${device}")"
 
+# Default boot image offsets (used by the Nexus 5X / 6P ports).
+KERNEL_OFFSET=0x00008000
+RAMDISK_OFFSET=0x02000000
+TAGS_OFFSET=0x01e00000
+
 case "${device}" in
 Nexus6P)
 ARCH_DIR="Nexus6P-AARCH64"
@@ -17,6 +22,19 @@ ARCH_DIR="Nexus5X-AARCH64"
 EFI_FD_NAME="MSM8992_EFI.fd"
 DTB="ImageResources/Bullhead/msm8992_lge_bullhead.dtb"
 OUT_IMG="ImageResources/Bullhead/uefi_bullhead.img"
+    ;;
+LGG4)
+ARCH_DIR="LGG4-AARCH64"
+EFI_FD_NAME="MSM8992_EFI.fd"
+# Use the single H815 FDT (board-id 0xb64) instead of the four-variant blob.
+# The target device is the H815 specifically, as I dont own any other variant.
+# force-selected by aboot if board-id matching fails.
+DTB="ImageResources/LGG4/msm8992_lge_h815.dtb"
+OUT_IMG="ImageResources/LGG4/uefi_g4.img"
+# G4 stock boot image layout (BOARD_KERNEL_BASE 0x0, AOSP defaults).
+KERNEL_OFFSET=0x00008000
+RAMDISK_OFFSET=0x01000000
+TAGS_OFFSET=0x00000100
     ;;
 *)
 echo "Bootimages: Invalid platform: ${device}" 1>&2
@@ -44,8 +62,9 @@ python3 "ImageResources/mkbootimg.py" \
 --ramdisk "${ramdisk}" \
 --base 0x00000000 \
 --pagesize 4096 \
---ramdisk_offset 0x02000000 \
---tags_offset 0x01e00000 \
+--kernel_offset "${KERNEL_OFFSET}" \
+--ramdisk_offset "${RAMDISK_OFFSET}" \
+--tags_offset "${TAGS_OFFSET}" \
 -o "${OUT_IMG}"
 ret=$?
 

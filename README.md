@@ -1,26 +1,30 @@
-# WIP EDK2 UEFI Implementation for LG Nexus 5X and Huawei Nexus 6P (based on [Lumia950XLPkg](https://github.com/WOA-Project/Lumia950XLPkg))
+# WIP EDK2 UEFI Implementation for LG G4 (based on [Nexus5XPkg](https://github.com/Dominduchami/Nexus5XPkg))
+
 
 ## Run
 
-Stock bootloader on Nexus 5X is aarch64, so it's possible to flash uefi to boot or recovery partition and load it as a kernel.
-This implementation reuses PrePi from [SurfaceDuoPkg](https://github.com/WOA-Project/SurfaceDuoPkg). The reason for it is that
-the stock bootloader loads uefi at the kernel load adress, which isn't really suitable. Surface Duo's PrePi implements relocation
-to copy the payload to the right space.
+Because LG Nexus 5X is really really similar to LG G4, (I wonder why...) it is possible to get UEFI by modifying memory map and framebuffer values from kernel of the G4 to adapt 5X's UEFI to G4.
 
 ## Compile
 Last known good edk2 commit is 838c730fe61578847823da1b815e4c9c5ee1bed4 (thx Gus for pinning)
 
 ## Windows Notes
 
-Windows boots fine on both devices with efi framebuffer, emmc working and some drivers loading (gpio i2c pmic uart). Trying to load PEP results in a bugcheck. All cores are up, but frequency issues are present.
+Windows boots fine with efi framebuffer, emmc working and some drivers loading (gpio i2c pmic touch uart). Trying to load PEP results in a bugcheck. Multicore works, there's some frequency issues.
 
-## Linux notes
-
-Mainline linux boots with framebuffer working via efifb.
 
 ## Framebuffer notes
 
-The bootloader on Nexus 5X/6P disables refresh, so a function to enable it again had to be implemented
+The bootloader on LG G4 disables refresh, so a function to enable it again had to be implemented
+
+## 5X and 6P Notes
+
+I didnt have any time to remove all the things related to 5X and 6P so you might see that there is a option to compile it for 5X and 6P.
+
+## AI Usage Notes
+
+AI has been used on fixing the framebuffer as I did not understand a single thing about framebuffer.
+
 
 ## WSL Build Notes
 
@@ -40,6 +44,8 @@ You only need to run it once.
 - Andrei Warkentin and his [RaspberryPiPkg](https://github.com/andreiw/RaspberryPiPkg)
 - Sarah Purohit
 - [Googulator](https://github.com/Googulator/)
+- [Dominduchami] (https://github.com/Dominduchami) for porting Lumia950XLPkg to LG Nexus 5X and helps
+- [steadfasterX] (https://github.com/steadfasterX) for his hard work on LG G4 and UsU bootloader unlock (rest in peace)
 
 ## License
 

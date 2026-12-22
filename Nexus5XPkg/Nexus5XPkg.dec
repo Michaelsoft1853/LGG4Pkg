@@ -43,6 +43,12 @@
   gNexus5XPkgTokenSpaceGuid.PcdMipiFrameBufferHeight|1920|UINT32|0x0000a402
   gNexus5XPkgTokenSpaceGuid.PcdMipiFrameBufferPixelBpp|32|UINT32|0x0000a403
 
+  # Keypad
+  # Some boards (e.g. Nexus 5X) route a camera key through PMIC GPIO 4.
+  # Boards without that key (e.g. LG G4) must clear this or Bogus ESC input
+  # will be reported while the unpulled line floats.
+  gNexus5XPkgTokenSpaceGuid.PcdKeypadHasCameraKey|TRUE|BOOLEAN|0x0000a404
+
   # SMBIOS
   gNexus5XPkgTokenSpaceGuid.PcdSmbiosSystemModel|"Lumia 950 XL"|VOID*|0x0000a301
   gNexus5XPkgTokenSpaceGuid.PcdSmbiosProcessorModel|"Qualcomm Snapdragon 810 Processor (8994)"|VOID*|0x0000a302

@@ -1,6 +1,7 @@
 #include <PiDxe.h>
 
 #include <Library/LKEnvLib.h>
+#include <Library/PcdLib.h>
 
 #include <Library/QcomGpioTlmmLib.h>
 #include <Library/QcomPm8x41Lib.h>
@@ -85,11 +86,13 @@ KeypadDeviceImplConstructor(VOID)
   StaticContext->ActiveLow  = 0x1 & 0x1;
   StaticContext->IsValid    = TRUE;
 
-  StaticContext             = KeypadKeyCodeToKeyContext(766);
-  StaticContext->DeviceType = KEY_DEVICE_TYPE_PM8X41;
-  StaticContext->Gpio       = 4;
-  StaticContext->ActiveLow  = 0x1 & 0x1;
-  StaticContext->IsValid    = TRUE;
+  if (FixedPcdGetBool(PcdKeypadHasCameraKey)) {
+    StaticContext             = KeypadKeyCodeToKeyContext(766);
+    StaticContext->DeviceType = KEY_DEVICE_TYPE_PM8X41;
+    StaticContext->Gpio       = 4;
+    StaticContext->ActiveLow  = 0x1 & 0x1;
+    StaticContext->IsValid    = TRUE;
+  }
 
   // Vol Down (114) and Power On (116) on through PMIC PON
   StaticContext             = KeypadKeyCodeToKeyContext(114);

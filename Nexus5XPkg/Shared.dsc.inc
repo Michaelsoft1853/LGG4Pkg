@@ -15,7 +15,9 @@
 #
 
 [BuildOptions.common]
-  *_GCC5_AARCH64_CC_FLAGS = -mfix-cortex-a53-835769 -mfix-cortex-a53-843419
+  # -std=gnu11 keeps `bool` a typedef (minstdbool.h) instead of a C23 keyword,
+  # so the tree still builds with GCC 14/15 whose default is gnu23.
+  *_GCC5_AARCH64_CC_FLAGS = -std=gnu11 -mfix-cortex-a53-835769 -mfix-cortex-a53-843419 -Wno-error
   *_GCC5_AARCH64_DLINK_FLAGS = -mfix-cortex-a53-835769 -mfix-cortex-a53-843419
   # Use Clang 11+ actually, some fixes are builtin
   *_CLANG38_AARCH64_CC_FLAGS = -mfix-cortex-a53-835769 -D CLANG
@@ -59,7 +61,7 @@
   gArmTokenSpaceGuid.PcdGicInterruptInterfaceBase|0xf9002000
 
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"LumiaWoA authors & Dominduchami"
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString|L"2612.01"
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString|L"2609.01"
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision|0x00024001
   gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemId|"LMNL  "
   gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemTableId|0x324B44454D4F4351
@@ -551,7 +553,9 @@
   # We are still building it
   ArmPkg/Drivers/TimerDxe/TimerDxe.inf
   ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+  # WatchdogTimerDxe REQUIRED by DXE Core
   MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+  # MetronomeDxe REQUIRED by DXE Core
   EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
   EmbeddedPkg/ResetRuntimeDxe/ResetRuntimeDxe.inf
   EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf {

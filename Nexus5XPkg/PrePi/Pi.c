@@ -11,6 +11,7 @@
 #include <Ppi/GuidedSectionExtraction.h>
 
 #include <Library/ArmLib.h>
+#include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/CacheMaintenanceLib.h>
 #include <Library/DebugAgentLib.h>
@@ -37,6 +38,12 @@
 VOID EFIAPI ProcessLibraryConstructorList(VOID);
 extern void SecondaryCpuEntry();
 
+STATIC
+VOID
+LoadDxeCoreAligned (
+  VOID
+  );
+
 static UINT32 ProcessorIdMapping[8] = {
     0x00000000, 0x00000001, 0x00000002, 0x00000003,
     0x00000100, 0x00000101, 0x00000102, 0x00000103,
@@ -48,27 +55,34 @@ VOID SetupMpPark()
    * - set boot adress to &SecondaryCpuEntry
    * - boot cpus
    */
-	if (cpu_boot_set_addr((UINTN)&SecondaryCpuEntry, BOOT_ARM64))  
+	if (cpu_boot_set_addr((UINTN)&SecondaryCpuEntry, BOOT_ARM64))
   {
 		for(;;) {}; // Set boot adress failed, loop forever
 	}
 
-  // Launch all CPUs
-  if ( ArmReadMpidr() == 0x80000000) {
-    for (UINTN i = 1; i < FixedPcdGet32(PcdCoreCount); i++) {
+  // Launch all CPUs.
+  //
+  // PrePiMain only runs on the boot CPU, so there is no MPIDR-based
+  // "am I primary" check: the old comparison against 0x80000000 never
+  // matched on MSM8992/8994 (CPU0 MPIDR is 0x0), which meant no AP was
+  // ever started.
+  for (UINTN i = 1; i < FixedPcdGet32(PcdCoreCount); i++) {
       DEBUG((EFI_D_INFO | EFI_D_LOAD, "Mpidr: 0x%llx\n", ProcessorIdMapping[i]));
 
       if (ProcessorIdMapping[i] == 0x00000000) {
         DEBUG((EFI_D_LOAD | EFI_D_INFO, "Skipping boot of current CPU...\n"));
-      } 
+      }
       else {
+#if SILICON_PLATFORM == 8992
+        cpu_boot_cortex_a_msm8992(ProcessorIdMapping[i]);
+#else
         cpu_boot_cortex_a_msm8994(ProcessorIdMapping[i]);
+#endif
 
         /* Give CPU some time to boot */
         MicroSecondDelay(100);
       }
     }
-  }
 }
 
 VOID PrePiMain(IN VOID *StackBase, IN UINTN StackSize)
@@ -259,3 +273,4 @@ VOID SecondaryCEntryPoint(IN UINTN Index)
   // Should never reach here
   ASSERT(FALSE);
 }
+

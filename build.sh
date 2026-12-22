@@ -4,7 +4,7 @@ set -e
 export PACKAGES_PATH=$PWD/../edk2:$PWD
 export WORKSPACE=$PWD/workspace
 
-AvailablePlatforms=("Nexus5X" "Nexus6P" "All")
+AvailablePlatforms=("Nexus5X" "Nexus6P" "LGG4" "All")
 IsValid=0
 BUILD_TYPE="DEBUG"
 device=""
@@ -60,10 +60,10 @@ function _stamp_build() {
 echo "Stamp build."
 # This one is EDK2 base commit
 local EDK2_COMMIT
-EDK2_COMMIT="$(git -C ../edk2 rev-parse HEAD)"
+EDK2_COMMIT="$(git -C ../edk2 rev-parse HEAD 2>/dev/null || true)"
 # This is Nexus5XPkg package commit
 local COMMIT
-COMMIT="$(git rev-parse HEAD)"
+COMMIT="$(git rev-parse HEAD 2>/dev/null || true)"
 local DATE
 DATE="$(date +%m/%d/%Y)"
 local USER_NAME
@@ -73,8 +73,15 @@ MACHINE="$(hostname -f 2>/dev/null || hostname)"
 local OWNER="${USER_NAME}@${MACHINE}"
 
 if [ -n "$COMMIT" ]; then
-COMMIT="${COMMIT:0:8}"
-EDK2_COMMIT="${EDK2_COMMIT:0:8}"
+	COMMIT="${COMMIT:0:8}"
+else
+	COMMIT="unknown"
+fi
+if [ -n "$EDK2_COMMIT" ]; then
+	EDK2_COMMIT="${EDK2_COMMIT:0:8}"
+else
+	EDK2_COMMIT="unknown"
+fi
 
 cat > Nexus5XPkg/Include/Resources/ReleaseInfo.h <<EOF
 #ifndef __SMBIOS_RELEASE_INFO_H__
@@ -97,7 +104,6 @@ cat > Nexus5XPkg/Include/Resources/ReleaseInfo.h <<EOF
 #define __EDK2_RELEASE__ "${EDK2_COMMIT}"
 #endif
 EOF
-fi
 }
 
 # Reads gNexus5XPkgTokenSpaceGuid.PcdMipiFrameBufferWidth/Height out of the
@@ -239,7 +245,7 @@ echo " - ${Name}"
 done
 echo ""
 echo "Options:"
-echo "  -d <device>   Platform to build (Nexus5X | Nexus6P | All)"
+echo "  -d <device>   Platform to build (Nexus5X | Nexus6P | LGG4 | All)"
 echo "  --release     Build in RELEASE mode instead of DEBUG"
 echo "  --clean       Rebuild BaseTools before building platform(s)"
 fi
