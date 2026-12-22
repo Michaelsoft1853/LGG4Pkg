@@ -44,8 +44,8 @@ You only need to run it once.
 - Andrei Warkentin and his [RaspberryPiPkg](https://github.com/andreiw/RaspberryPiPkg)
 - Sarah Purohit
 - [Googulator](https://github.com/Googulator/)
-- [Dominduchami] (https://github.com/Dominduchami) for porting Lumia950XLPkg to LG Nexus 5X and helps
-- [steadfasterX] (https://github.com/steadfasterX) for his hard work on LG G4 and UsU bootloader unlock (rest in peace)
+- [Dominduchami](https://github.com/Dominduchami) for porting Lumia950XLPkg to LG Nexus 5X and helps
+- [steadfasterX](https://github.com/steadfasterX) for his hard work on LG G4 and UsU bootloader unlock (rest in peace)
 
 ## License
 
