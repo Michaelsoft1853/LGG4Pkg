@@ -1,5 +1,6 @@
 # WIP EDK2 UEFI Implementation for LG G4 (based on [Nexus5XPkg](https://github.com/Dominduchami/Nexus5XPkg))
 
+## WARNING!!!!!: THIS (for now) DOESNT WORK (correctly) ON KOREAN MODEL (F500) LG G4'S. I will try to fix the issues but only one of my relatives have a korean g4 and he's quite busy so it'll take long i guess...
 
 ## Run
 
