@@ -34,6 +34,7 @@
 
 #include <Library/LKEnvLib.h>
 #include "CpuBoot/CpuBoot.h"
+#include "Library/PlatformPrePiLib/PlatformUtils.h"
 
 VOID EFIAPI ProcessLibraryConstructorList(VOID);
 extern void SecondaryCpuEntry();
@@ -60,29 +61,19 @@ VOID SetupMpPark()
 		for(;;) {}; // Set boot adress failed, loop forever
 	}
 
-  // Launch all CPUs.
-  //
-  // PrePiMain only runs on the boot CPU, so there is no MPIDR-based
-  // "am I primary" check: the old comparison against 0x80000000 never
-  // matched on MSM8992/8994 (CPU0 MPIDR is 0x0), which meant no AP was
-  // ever started.
-  for (UINTN i = 1; i < FixedPcdGet32(PcdCoreCount); i++) {
+  // Launch all secondary CPUs from the boot CPU.
+  if (ArmReadMpidr() == 0x80000000) {
+    for (UINTN i = 1; i < FixedPcdGet32(PcdCoreCount); i++) {
       DEBUG((EFI_D_INFO | EFI_D_LOAD, "Mpidr: 0x%llx\n", ProcessorIdMapping[i]));
 
-      if (ProcessorIdMapping[i] == 0x00000000) {
-        DEBUG((EFI_D_LOAD | EFI_D_INFO, "Skipping boot of current CPU...\n"));
-      }
-      else {
-#if SILICON_PLATFORM == 8992
-        cpu_boot_cortex_a_msm8992(ProcessorIdMapping[i]);
-#else
-        cpu_boot_cortex_a_msm8994(ProcessorIdMapping[i]);
-#endif
+      // PcdCoreCount is 6 on MSM8992 (4x A53 + 2x A57), so the shared
+      // MSM8994 boot routine handles every secondary core correctly.
+      cpu_boot_cortex_a_msm8994(ProcessorIdMapping[i]);
 
-        /* Give CPU some time to boot */
-        MicroSecondDelay(100);
-      }
+      /* Give CPU some time to boot */
+      MicroSecondDelay(100);
     }
+  }
 }
 
 VOID PrePiMain(IN VOID *StackBase, IN UINTN StackSize)
@@ -162,6 +153,9 @@ VOID PrePiMain(IN VOID *StackBase, IN UINTN StackSize)
 
   // Install SoC driver HOBs
   //InstallPlatformHob();
+
+  // another attempt of mine to fix cpu frequency issues on windows
+  SetupCpuClocks();
 
   // Launch all CPUs
   SetupMpPark();
