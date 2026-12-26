@@ -26,12 +26,8 @@ OUT_IMG="ImageResources/Bullhead/uefi_bullhead.img"
 LGG4)
 ARCH_DIR="LGG4-AARCH64"
 EFI_FD_NAME="MSM8992_EFI.fd"
-# Use the single H815 FDT (board-id 0xb64) instead of the four-variant blob.
-# The target device is the H815 specifically, as I dont own any other variant.
-# force-selected by aboot if board-id matching fails.
 DTB="ImageResources/LGG4/msm8992_lge_h815.dtb"
 OUT_IMG="ImageResources/LGG4/uefi_g4.img"
-# G4 stock boot image layout (BOARD_KERNEL_BASE 0x0, AOSP defaults).
 KERNEL_OFFSET=0x00008000
 RAMDISK_OFFSET=0x01000000
 TAGS_OFFSET=0x00000100
